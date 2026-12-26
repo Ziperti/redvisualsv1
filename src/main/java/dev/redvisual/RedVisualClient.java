@@ -1,17 +1,26 @@
 package dev.redvisual;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.redvisual.hud.HudOverlay;
 import net.fabricmc.api.ClientModInitializer;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.resources.Identifier;
+import org.lwjgl.glfw.GLFW;
 
 public final class RedVisualClient implements ClientModInitializer {
-    public static final String MOD_ID = "redvisual";
-    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
-
     @Override
     public void onInitializeClient() {
+        Config.load();
         HudOverlay.register();
-        LOGGER.info("RedVisual 1.0.0 initialized for Minecraft 1.21.11");
+        KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("redvisual", "main"));
+        KeyMapping open = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.redvisual.menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (open.consumeClick()) {
+                if (client.screen == null) client.setScreen(new MenuScreen());
+            }
+        });
     }
 }
